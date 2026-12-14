@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file. From versio
 ### Changes
 
 - Fix `Prefer` headers in transaction variables not matching the preferences actually accepted for the request by @diogob in #5464
+- Add ML-DSA-44/65/87 JWT verification with RFC 9964 `AKP` keys
 - Do not print database warning in logs by @diogob in #5444
 - Fix pool capacity leak by @diogob in #5416, #5420
 - Fix decrement pool waiting before tx execution by @mkleczek, @diogob in #5413

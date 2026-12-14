@@ -32,6 +32,7 @@ import Data.Scientific qualified as Sci
 import Jose.Jwk qualified as JWT
 import Jose.Jwt qualified as JWT
 
+import PostgREST.Auth.MlDsa (verifyMlDsaJws)
 import PostgREST.Auth.Types (AuthResult (..))
 import PostgREST.Config (AppConfig (..), audMatchesCfg)
 import PostgREST.Config.JSPath (evaluateJSPath)
@@ -43,11 +44,17 @@ import PostgREST.Error
   )
 
 parseAndDecodeClaims :: (MonadError Error m, MonadIO m) => JwkSet -> ByteString -> m JSON.Object
-parseAndDecodeClaims jwkSet token = parseToken jwkSet token >>= decodeClaims
+parseAndDecodeClaims jwkSet token =
+  liftIO (verifyMlDsaJws jwkSet token) >>= \case
+    Just verified -> liftEither (mapLeft (JwtErr . JwtDecodeErr) verified) >>= decodePayload
+    Nothing -> parseToken jwkSet token >>= decodeClaims
 
 decodeClaims :: (MonadError Error m) => JWT.JwtContent -> m JSON.Object
-decodeClaims (JWT.Jws (_, claims)) = maybe (throwError (JwtErr $ JwtClaimsErr ParsingClaimsFailed)) pure (JSON.decodeStrict claims)
+decodeClaims (JWT.Jws (_, claims)) = decodePayload claims
 decodeClaims _ = throwError $ JwtErr $ JwtDecodeErr UnsupportedTokenType
+
+decodePayload :: (MonadError Error m) => ByteString -> m JSON.Object
+decodePayload = maybe (throwError (JwtErr $ JwtClaimsErr ParsingClaimsFailed)) pure . JSON.decodeStrict
 
 validateClaims :: (MonadError Error m) => UTCTime -> (Text -> Bool) -> JSON.Object -> m ()
 validateClaims time audMatches claims = liftEither $ maybeToLeft () (fmap JwtErr . getAlt $ JwtClaimsErr <$> checkForErrors time audMatches claims)

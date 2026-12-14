@@ -205,6 +205,23 @@ PostgREST supports the following JWT signing algorithms:
    +-----------+----------------+-----------+
    | Ed448     | EdDSA          |    ✅     |
    +-----------+----------------+-----------+
+   | ML-DSA-44 | ML-DSA (AKP)   |    ✅     |
+   +-----------+----------------+-----------+
+   | ML-DSA-65 | ML-DSA (AKP)   |    ✅     |
+   +-----------+----------------+-----------+
+   | ML-DSA-87 | ML-DSA (AKP)   |    ✅     |
+   +-----------+----------------+-----------+
+
+The ML-DSA algorithms take an `RFC 9964 <https://www.rfc-editor.org/info/rfc9964>`_ ``AKP`` key, either alone or in a set:
+
+.. code:: json
+
+  {
+    "kty":"AKP",
+    "alg":"ML-DSA-65",
+    "kid":"…",
+    "pub":"…"
+  }
 
 PostgREST **rejects** JWTs that use ``alg=none``, since these are `unsecured JWTs <https://www.rfc-editor.org/info/rfc7519/#section-6>`_ i.e. they carry no signature to verify. We recommend using the ``Ed25519`` algorithm for JWT signing and verification, as it is the fastest and least CPU-intensive algorithm according to our benchmarks.
 

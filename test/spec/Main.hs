@@ -16,6 +16,7 @@ import Feature.Auth.AudienceJwtSecretSpec qualified
 import Feature.Auth.AuthSpec qualified
 import Feature.Auth.BinaryJwtSecretSpec qualified
 import Feature.Auth.JwtCacheSpec qualified
+import Feature.Auth.MlDsaJwtSpec qualified
 import Feature.Auth.NoAnonSpec qualified
 import Feature.Auth.NoJwtSecretSpec qualified
 import Feature.ConcurrentSpec qualified
@@ -126,6 +127,7 @@ main = do
         let specs =
               uncurry describeWithConfig
                 <$> [ ("Feature.Auth.AsymmetricJwtSpec", Feature.Auth.AsymmetricJwtSpec.spec),
+                      ("Feature.Auth.MlDsaJwtSpec", Feature.Auth.MlDsaJwtSpec.spec),
                       ("Feature.Auth.AudienceJwtSecretSpec", Feature.Auth.AudienceJwtSecretSpec.disabledSpec),
                       ("Feature.Auth.AudienceJwtSecretSpec", Feature.Auth.AudienceJwtSecretSpec.spec),
                       ("Feature.Auth.AuthSpec", Feature.Auth.AuthSpec.spec),
